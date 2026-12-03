@@ -82,7 +82,7 @@ class Posts {
 					'single'            => true,
 					'type'              => 'string',
 					'show_in_rest'      => true,
-					'sanitize_callback' => 'sanitize_textarea_field',
+					'sanitize_callback' => 'sanitize_text_field',
 				)
 			);
 
@@ -152,6 +152,15 @@ class Posts {
 			array( $this, '_wp_seo_meta_box' ),
 			$post_type,
 			'normal'
+		);
+
+		$script = '/vendor/inc2734/wp-seo/src/src/js/classic-editor.js';
+		wp_enqueue_script(
+			'inc2734-wp-seo@classic-editor',
+			get_template_directory_uri() . $script,
+			array(),
+			filemtime( get_template_directory() . $script ),
+			true
 		);
 	}
 
@@ -232,9 +241,8 @@ class Posts {
 			return;
 		}
 
-		$meta_description = wp_unslash( filter_input( INPUT_POST, 'wp-seo-meta-description' ) );
-		$meta_description = wp_strip_all_tags( $meta_description, true );
-		update_post_meta( $post_id, 'wp-seo-meta-description', $meta_description );
+		$meta_description = sanitize_text_field( wp_unslash( $_POST['wp-seo-meta-description'] ) );
+		update_post_meta( $post_id, 'wp-seo-meta-description', wp_slash( $meta_description ) );
 	}
 
 	/**

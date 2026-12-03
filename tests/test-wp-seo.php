@@ -17,7 +17,7 @@ class Inc2734_WP_SEO_Test extends WP_UnitTestCase {
 		$this->assertSame( 'string', $metadata['wp-seo-meta-description']['type'] );
 		$this->assertTrue( $metadata['wp-seo-meta-description']['single'] );
 		$this->assertTrue( $metadata['wp-seo-meta-description']['show_in_rest'] );
-		$this->assertSame( 'sanitize_textarea_field', $metadata['wp-seo-meta-description']['sanitize_callback'] );
+		$this->assertSame( 'sanitize_text_field', $metadata['wp-seo-meta-description']['sanitize_callback'] );
 		$this->assertSame( 'array', $metadata['wp-seo-meta-robots']['type'] );
 		$this->assertSame( 'string', $metadata['wp-seo-meta-robots']['show_in_rest']['schema']['items']['type'] );
 	}
@@ -40,7 +40,7 @@ class Inc2734_WP_SEO_Test extends WP_UnitTestCase {
 		$request->set_body_params(
 			array(
 				'meta' => array(
-					'wp-seo-meta-description' => '<b>REST</b> description.',
+					'wp-seo-meta-description' => "<b>REST</b> description.\r\n日本語 C:\\foo",
 					'wp-seo-meta-robots'      => array( 'noindex', 'nofollow' ),
 				),
 			)
@@ -48,14 +48,14 @@ class Inc2734_WP_SEO_Test extends WP_UnitTestCase {
 		$response = rest_do_request( $request );
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame( 'REST description.', get_post_meta( $post_id, 'wp-seo-meta-description', true ) );
+		$this->assertSame( 'REST description. 日本語 C:\foo', get_post_meta( $post_id, 'wp-seo-meta-description', true ) );
 		$this->assertSame( array( 'noindex', 'nofollow' ), get_post_meta( $post_id, 'wp-seo-meta-robots', true ) );
 
 		$response = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/posts/' . $post_id ) );
 		$metadata = $response->get_data()['meta'];
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame( 'REST description.', $metadata['wp-seo-meta-description'] );
+		$this->assertSame( 'REST description. 日本語 C:\foo', $metadata['wp-seo-meta-description'] );
 		$this->assertSame( array( 'noindex', 'nofollow' ), $metadata['wp-seo-meta-robots'] );
 	}
 
