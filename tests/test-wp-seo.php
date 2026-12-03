@@ -148,6 +148,86 @@ class Inc2734_WP_SEO_Test extends WP_UnitTestCase {
 		$this->assertSame( 'large', $robots['max-image-preview'] );
 	}
 
+	public function test_uses_robots_and_thumbnails_from_the_assigned_pages() {
+		$front_page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		$posts_page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		$latest     = self::factory()->post->create();
+		$image_id   = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $front_page );
+		update_option( 'page_for_posts', $posts_page );
+		update_post_meta( $front_page, 'wp-seo-meta-robots', array( 'noindex' ) );
+		update_post_meta( $posts_page, 'wp-seo-meta-robots', array( 'nofollow' ) );
+		update_post_meta( $latest, 'wp-seo-meta-robots', array( 'noindex' ) );
+		set_post_thumbnail( $posts_page, $image_id );
+		set_post_thumbnail( $latest, $image_id );
+
+		$this->go_to( home_url( '/' ) );
+		$this->assertTrue( is_front_page() );
+		$robots = apply_filters( 'wp_robots', array() );
+		$this->assertTrue( $robots['noindex'] );
+		$this->assertArrayNotHasKey( 'nofollow', $robots );
+
+		$this->go_to( get_permalink( $posts_page ) );
+		$this->assertTrue( is_home() );
+		$robots = apply_filters( 'wp_robots', array() );
+		$this->assertTrue( $robots['nofollow'] );
+		$this->assertArrayNotHasKey( 'noindex', $robots );
+		$this->assertSame( wp_get_attachment_image_url( $image_id, 'full' ), \Inc2734\WP_SEO\Helper::get_the_thumbnail() );
+
+		update_option( 'show_on_front', 'posts' );
+		$this->go_to( home_url( '/' ) );
+		$this->assertTrue( is_home() );
+		$this->assertArrayNotHasKey( 'noindex', apply_filters( 'wp_robots', array() ) );
+		$this->assertSame( '', \Inc2734\WP_SEO\Helper::get_the_thumbnail() );
+	}
+
+	public function test_outputs_zero_as_the_description() {
+		$post_id = self::factory()->post->create();
+		update_post_meta( $post_id, 'wp-seo-meta-description', '0' );
+		$this->go_to( get_permalink( $post_id ) );
+		add_filter( 'inc2734_wp_seo_ogp', '__return_true' );
+		add_filter( 'inc2734_wp_seo_use_json_ld', '__return_true' );
+
+		ob_start();
+		do_action( 'wp_head' );
+		$output = ob_get_clean();
+
+		$this->assertStringContainsString( '<meta name="description" content="0">', $output );
+		$this->assertStringContainsString( '<meta property="og:description" content="0">', $output );
+		$this->assertStringContainsString( '"description":"0"', $output );
+	}
+
+	public function test_only_includes_json_ld_images_with_urls() {
+		$post_id = self::factory()->post->create();
+		$this->go_to( get_permalink( $post_id ) );
+		add_filter( 'inc2734_wp_seo_use_json_ld', '__return_true' );
+
+		ob_start();
+		do_action( 'wp_head' );
+		$output = ob_get_clean();
+
+		preg_match( '#<script type="application/ld\+json">(.*?)</script>#s', $output, $matches );
+		$data = json_decode( $matches[1], true );
+		$this->assertArrayNotHasKey( 'logo', $data['publisher'] );
+		$this->assertArrayNotHasKey( 'image', $data );
+
+		$image_id  = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		$image_url = wp_get_attachment_image_url( $image_id, 'full' );
+		set_theme_mod( 'custom_logo', $image_id );
+		set_post_thumbnail( $post_id, $image_id );
+
+		ob_start();
+		do_action( 'wp_head' );
+		$output = ob_get_clean();
+
+		preg_match( '#<script type="application/ld\+json">(.*?)</script>#s', $output, $matches );
+		$data = json_decode( $matches[1], true );
+		$this->assertSame( $image_url, $data['publisher']['logo']['url'] );
+		$this->assertSame( $image_url, $data['image']['url'] );
+	}
+
 	public function test_uses_the_description_for_ogp() {
 		$post_id = self::factory()->post->create();
 		update_post_meta( $post_id, 'wp-seo-meta-description', 'OGP description.' );

@@ -15,8 +15,8 @@ add_filter(
 	function ( $robots ) {
 		$new_robots = array();
 
-		if ( is_singular() && ! is_front_page() ) {
-			$new_robots = get_post_meta( get_the_ID(), 'wp-seo-meta-robots', true );
+		if ( is_singular() || is_home() ) {
+			$new_robots = get_post_meta( get_queried_object_id(), 'wp-seo-meta-robots', true );
 			$new_robots = ! is_array( $new_robots ) ? array() : $new_robots;
 		}
 

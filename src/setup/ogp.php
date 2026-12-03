@@ -17,7 +17,7 @@ add_filter(
 	'inc2734_wp_ogp_description',
 	function ( $description ) {
 		$meta_description = Helper::get_the_description();
-		return $meta_description ? $meta_description : $description;
+		return $meta_description || '0' === $meta_description ? $meta_description : $description;
 	}
 );
 
@@ -78,7 +78,7 @@ add_action(
 			<meta property="og:site_name" content="<?php echo esc_attr( $og_site_name ); ?>">
 		<?php endif; ?>
 
-		<?php if ( $og_description ) : ?>
+		<?php if ( $og_description || '0' === $og_description ) : ?>
 			<meta property="og:description" content="<?php echo esc_attr( wp_strip_all_tags( $og_description ) ); ?>">
 		<?php endif; ?>
 

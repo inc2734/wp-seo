@@ -20,7 +20,7 @@ add_action(
 			<meta name="twitter:card" content="<?php echo esc_attr( $twitter_card ); ?>">
 		<?php endif; ?>
 
-		<?php if ( preg_match( '/^@[^@]+$/', $twitter_site ) ) : ?>
+		<?php if ( is_string( $twitter_site ) && preg_match( '/^@[^@]+$/', $twitter_site ) ) : ?>
 			<meta name="twitter:site" content="<?php echo esc_attr( $twitter_site ); ?>">
 		<?php endif; ?>
 		<?php

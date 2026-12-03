@@ -74,8 +74,11 @@ class Helper {
 	public static function get_the_thumbnail( $post = 0 ) {
 		$thumbnail = '';
 
-		if ( 0 !== $post || is_singular() || ( is_front_page() && ! is_home() ) ) {
-			$post         = get_post( $post );
+		if ( 0 === $post && ( is_singular() || is_home() ) ) {
+			$post = get_queried_object_id();
+		}
+
+		if ( 0 !== $post ) {
 			$thumbnail_id = get_post_thumbnail_id( $post );
 			$thumbnail    = wp_get_attachment_image_url( $thumbnail_id, 'full' );
 		}

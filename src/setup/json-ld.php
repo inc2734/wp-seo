@@ -17,8 +17,20 @@ add_action(
 			return;
 		}
 
-		$ogp     = new \Inc2734\WP_OGP\Bootstrap();
-		$json_ld = array();
+		$ogp       = new \Inc2734\WP_OGP\Bootstrap();
+		$publisher = array(
+			'@type' => 'Organization',
+			'url'   => home_url(),
+			'name'  => $ogp->get_site_name(),
+		);
+		$logo_url  = esc_url_raw( (string) wp_get_attachment_image_url( get_theme_mod( 'custom_logo' ), 'full' ) );
+
+		if ( $logo_url ) {
+			$publisher['logo'] = array(
+				'@type' => 'ImageObject',
+				'url'   => $logo_url,
+			);
+		}
 
 		if ( is_singular() && ! is_front_page() ) {
 			if ( is_singular( 'post' ) ) {
@@ -35,27 +47,23 @@ add_action(
 					'@type' => 'Person',
 					'name'  => get_the_author(),
 				),
-				'publisher'        => array(
-					'@type' => 'Organization',
-					'url'   => home_url(),
-					'name'  => $ogp->get_site_name(),
-					'logo'  => array(
-						'@type' => 'ImageObject',
-						'url'   => wp_get_attachment_image_url( get_theme_mod( 'custom_logo' ), 'full' ),
-					),
-				),
+				'publisher'        => $publisher,
 				'mainEntityOfPage' => array(
 					'@type' => 'WebPage',
 					'@id'   => $ogp->get_url(),
-				),
-				'image'            => array(
-					'@type' => 'ImageObject',
-					'url'   => $ogp->get_image(),
 				),
 				'datePublished'    => get_the_time( 'c' ),
 				'dateModified'     => get_the_modified_time( 'c' ),
 				'description'      => $ogp->get_description(),
 			);
+
+			$image_url = esc_url_raw( (string) $ogp->get_image() );
+			if ( $image_url ) {
+				$json_ld['image'] = array(
+					'@type' => 'ImageObject',
+					'url'   => $image_url,
+				);
+			}
 
 			$author_url = get_the_author_meta( 'url' );
 			if ( $author_url ) {
@@ -65,15 +73,7 @@ add_action(
 			$json_ld = array(
 				'@context'  => 'http://schema.org',
 				'@type'     => 'WebSite',
-				'publisher' => array(
-					'@type' => 'Organization',
-					'url'   => home_url(),
-					'name'  => $ogp->get_site_name(),
-					'logo'  => array(
-						'@type' => 'ImageObject',
-						'url'   => wp_get_attachment_image_url( get_theme_mod( 'custom_logo' ), 'full' ),
-					),
-				),
+				'publisher' => $publisher,
 			);
 		}
 

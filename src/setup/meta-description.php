@@ -16,7 +16,7 @@ add_action(
 	'wp_head',
 	function () {
 		$meta_description = Helper::get_the_description();
-		if ( ! $meta_description ) {
+		if ( ! $meta_description && '0' !== $meta_description ) {
 			return;
 		}
 		?>
