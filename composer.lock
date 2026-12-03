@@ -8,25 +8,28 @@
     "packages": [
         {
             "name": "inc2734/wp-ogp",
-            "version": "2.0.3",
+            "version": "2.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inc2734/wp-ogp.git",
-                "reference": "45eecd38662770f2ce4d53f097f23bbcc62a25f2"
+                "reference": "84e86e9c351dead7e0bad18034e2162d270f9697"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inc2734/wp-ogp/zipball/45eecd38662770f2ce4d53f097f23bbcc62a25f2",
-                "reference": "45eecd38662770f2ce4d53f097f23bbcc62a25f2",
+                "url": "https://api.github.com/repos/inc2734/wp-ogp/zipball/84e86e9c351dead7e0bad18034e2162d270f9697",
+                "reference": "84e86e9c351dead7e0bad18034e2162d270f9697",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.6"
+                "php": ">=7.4"
             },
             "require-dev": {
                 "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-                "wp-coding-standards/wpcs": "^2.3",
-                "yoast/phpunit-polyfills": "^1.0"
+                "phpcompatibility/phpcompatibility-wp": "^2.1.8",
+                "phpunit/phpunit": "^9.6",
+                "squizlabs/php_codesniffer": "^3.13.6",
+                "wp-coding-standards/wpcs": "^3.4.1",
+                "yoast/phpunit-polyfills": "^2.0"
             },
             "type": "library",
             "autoload": {
@@ -47,9 +50,10 @@
             "description": "A library for WordPress OGP.",
             "support": {
                 "issues": "https://github.com/inc2734/wp-ogp/issues",
-                "source": "https://github.com/inc2734/wp-ogp/tree/2.0.3"
+                "source": "https://github.com/inc2734/wp-ogp/tree/2.0.4"
             },
-            "time": "2023-05-26T00:46:19+00:00"
+            "time": "2026-10-25T13:07:31+00:00",
+            "published-time": "2026-10-25T13:11:10+00:00"
         }
     ],
     "packages-dev": [
@@ -2535,5 +2539,5 @@
         "php": ">=7.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
